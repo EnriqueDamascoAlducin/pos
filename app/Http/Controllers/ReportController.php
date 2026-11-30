@@ -38,7 +38,7 @@ class ReportController extends Controller
             'products' => $valuation->products()
                 ->with('category:id,name', 'unit:id,abbreviation')
                 ->where('tracks_inventory', true)
-                ->whereRaw('COALESCE(st.quantity, 0) > 0')
+                ->whereRaw('COALESCE(st.owned, 0) > 0')
                 ->orderByDesc('stock_cost_value')
                 ->limit(500)
                 ->get(),

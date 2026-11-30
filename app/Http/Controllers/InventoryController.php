@@ -28,7 +28,7 @@ class InventoryController extends Controller
             'low' => ['nullable', 'boolean'],
         ]);
 
-        $branchId = $request->user()->currentBranchId();
+        $branchId = $this->branchId($request);
 
         $products = (new InventoryValuation($branchId))->products()
             ->with('category:id,name', 'unit:id,abbreviation,allows_decimals')
@@ -44,6 +44,8 @@ class InventoryController extends Controller
         return Inertia::render('inventory/index', [
             'products' => $products,
             'lowStockCount' => self::lowStockCount($branchId),
+            'branches' => $request->user()->operableBranches(),
+            'branchId' => $branchId,
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'filters' => $filters,
         ]);
@@ -59,7 +61,7 @@ class InventoryController extends Controller
 
         $movement = $adjust->handle(
             $product,
-            $request->user()->currentBranchId(),
+            $this->branchId($request),
             $request->user(),
             $data['mode'],
             (string) $data['quantity'],
@@ -81,18 +83,23 @@ class InventoryController extends Controller
      */
     public function kardex(Request $request, Product $product): Response
     {
-        $branchId = $request->user()->currentBranchId();
+        $branchId = $this->branchId($request);
 
         $product->load('unit:id,abbreviation', 'category:id,name');
+        $stock = Stock::where('product_id', $product->id)->where('branch_id', $branchId)->first();
 
         return Inertia::render('inventory/kardex', [
             'product' => $product,
-            'stock' => (string) (Stock::where('product_id', $product->id)->where('branch_id', $branchId)->value('quantity') ?? '0'),
+            'branches' => $request->user()->operableBranches(),
+            'branchId' => $branchId,
+            'stock' => (string) ($stock?->quantity ?? '0'),
+            'frozen' => (string) ($stock?->frozen ?? '0'),
             'movements' => $product->movements()
                 ->where('branch_id', $branchId)
                 ->with('user:id,name')
                 ->latest('id')
                 ->paginate(50)
+                ->withQueryString()
                 ->through(fn ($m) => [
                     'id' => $m->id,
                     'type' => $m->type->value,
@@ -121,7 +128,10 @@ class InventoryController extends Controller
             return response()->json([]);
         }
 
-        $products = (new InventoryValuation($request->user()->currentBranchId()))->products()
+        // Solo consulta: para un traspaso hay que ver lo disponible en la otra sucursal.
+        $branchId = $request->integer('branch_id') ?: $request->user()->currentBranchId();
+
+        $products = (new InventoryValuation($branchId))->products()
             ->with('unit:id,abbreviation,allows_decimals')
             ->search($term)
             ->orderByRaw('CASE WHEN barcode = ? OR sku = ? THEN 0 ELSE 1 END', [$term, $term])
@@ -141,6 +151,18 @@ class InventoryController extends Controller
             'stock' => Decimal::round((string) $p->stock, 3),
             'exact' => $p->barcode === $term || $p->sku === $term,
         ]));
+    }
+
+    /**
+     * Sucursal elegida (o la del usuario). Solo se puede operar una sucursal permitida.
+     */
+    private function branchId(Request $request): int
+    {
+        $branchId = $request->integer('branch_id') ?: $request->user()->currentBranchId();
+
+        abort_unless($request->user()->operableBranches()->contains('id', $branchId), 403);
+
+        return $branchId;
     }
 
     public static function lowStockCount(int $branchId): int

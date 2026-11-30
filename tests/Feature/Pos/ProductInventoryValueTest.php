@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Branch;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\Unit;
@@ -27,7 +28,7 @@ function productPayload(array $overrides = []): array
         'price_includes_tax' => '1',
         'tracks_inventory' => '1',
         'active' => '1',
-        'initial_stock' => '3',
+        'initial_stocks' => [['branch_id' => Branch::query()->value('id'), 'quantity' => '3']],
     ], $overrides);
 }
 
@@ -112,7 +113,7 @@ it('al editar no permite cambiar la existencia, solo los precios', function () {
     $this->actingAs($this->admin)->post(route('products.store'), productPayload());
     $product = Product::where('sku', 'SKU123')->firstOrFail();
 
-    $this->put(route('products.update', $product), productPayload(['price' => '45', 'initial_stock' => '100']))
+    $this->put(route('products.update', $product), productPayload(['price' => '45', 'initial_stocks' => [['branch_id' => Branch::query()->value('id'), 'quantity' => '100']]]))
         ->assertRedirect(route('products.index'));
 
     expect((string) $product->fresh()->price)->toBe('45.00')

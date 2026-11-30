@@ -1,14 +1,17 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
+import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import AdjustDialog from '@/components/inventory/adjust-dialog';
 import type { AdjustTarget } from '@/components/inventory/adjust-dialog';
+import BranchSelect from '@/components/inventory/branch-select';
+import FrozenNote from '@/components/inventory/frozen-note';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatMoney, formatQuantity } from '@/lib/format';
-import type { Paginated, Product } from '@/types/pos';
+import type { Option, Paginated, Product } from '@/types/pos';
 
 type Movement = {
     id: number;
@@ -26,6 +29,9 @@ type Movement = {
 type Props = {
     product: Product & { unit: { abbreviation: string } };
     stock: string;
+    frozen: string;
+    branches: Option[];
+    branchId: number;
     movements: Paginated<Movement>;
 };
 
@@ -56,13 +62,30 @@ function Reference({ m }: { m: Movement }) {
             </Link>
         );
     }
+    if (m.reference_type === 'StockTransfer' && m.reference_id) {
+        return (
+            <Link
+                href={StockTransferController.show(m.reference_id)}
+                className="underline"
+            >
+                Traspaso #{m.reference_id}
+            </Link>
+        );
+    }
     if (m.reference_type === 'Sale' && m.reference_id) {
         return <span>Venta (id {m.reference_id})</span>;
     }
     return null;
 }
 
-export default function Kardex({ product, stock, movements }: Props) {
+export default function Kardex({
+    product,
+    stock,
+    frozen,
+    branches,
+    branchId,
+    movements,
+}: Props) {
     const [target, setTarget] = useState<AdjustTarget | null>(null);
     const unit = product.unit.abbreviation;
 
@@ -79,25 +102,39 @@ export default function Kardex({ product, stock, movements }: Props) {
                             {product.sku ?? product.barcode ?? ''}
                         </p>
                     </div>
-                    <Button
-                        variant="outline"
-                        onClick={() =>
-                            setTarget({
-                                id: product.id,
-                                name: product.name,
-                                stock,
-                                unit,
-                                allowsDecimals: product.sells_by_weight,
-                            })
-                        }
-                    >
-                        <SlidersHorizontal /> Ajustar inventario
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <BranchSelect
+                            branches={branches}
+                            value={branchId}
+                            onChange={(branch_id) =>
+                                router.get(
+                                    InventoryController.kardex.url(product.id),
+                                    { branch_id },
+                                    { preserveState: true, replace: true },
+                                )
+                            }
+                        />
+                        <Button
+                            variant="outline"
+                            onClick={() =>
+                                setTarget({
+                                    id: product.id,
+                                    name: product.name,
+                                    stock,
+                                    frozen,
+                                    unit,
+                                    allowsDecimals: product.sells_by_weight,
+                                })
+                            }
+                        >
+                            <SlidersHorizontal /> Ajustar inventario
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-4">
                     {[
-                        ['Existencia', `${formatQuantity(stock)} ${unit}`],
+                        ['Disponible', `${formatQuantity(stock)} ${unit}`],
                         [
                             'Mínimo',
                             `${formatQuantity(product.min_stock)} ${unit}`,
@@ -105,7 +142,10 @@ export default function Kardex({ product, stock, movements }: Props) {
                         ['Precio de compra', formatMoney(product.cost)],
                         [
                             'Valor en bodega',
-                            formatMoney(Number(stock) * Number(product.cost)),
+                            formatMoney(
+                                (Number(stock) + Number(frozen)) *
+                                    Number(product.cost),
+                            ),
                         ],
                     ].map(([label, value]) => (
                         <div key={label} className="rounded-xl border p-3">
@@ -115,6 +155,9 @@ export default function Kardex({ product, stock, movements }: Props) {
                             <div className="text-xl font-semibold tabular-nums">
                                 {value}
                             </div>
+                            {label === 'Disponible' && (
+                                <FrozenNote quantity={frozen} />
+                            )}
                         </div>
                     ))}
                 </div>
@@ -222,7 +265,14 @@ export default function Kardex({ product, stock, movements }: Props) {
                 )}
             </div>
 
-            <AdjustDialog target={target} onClose={() => setTarget(null)} />
+            <AdjustDialog
+                target={target}
+                branch={{
+                    id: branchId,
+                    name: branches.find((b) => b.id === branchId)?.name,
+                }}
+                onClose={() => setTarget(null)}
+            />
         </>
     );
 }

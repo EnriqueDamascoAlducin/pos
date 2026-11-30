@@ -10,7 +10,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Valor del inventario en bodega:
+ * Valor del inventario en bodega (lo congelado en traspasos no se puede vender, pero sí se cuenta):
+ *   existencia    = disponible + congelado
  *   valor a costo = existencia × precio de compra
  *   valor a venta = existencia × precio de venta
  *
@@ -21,7 +22,7 @@ class InventoryValuation
     public function __construct(private ?int $branchId = null) {}
 
     /**
-     * Productos con columnas calculadas: stock, stock_cost_value, stock_sale_value, stock_profit.
+     * Productos con columnas calculadas: stock (disponible), frozen, stock_cost_value, stock_sale_value, stock_profit.
      *
      * @return Builder<Product>
      */
@@ -31,9 +32,10 @@ class InventoryValuation
             ->leftJoinSub($this->stockTotals(), 'st', 'st.product_id', '=', 'products.id')
             ->select('products.*')
             ->selectRaw('COALESCE(st.quantity, 0) as stock')
-            ->selectRaw('ROUND(COALESCE(st.quantity, 0) * products.cost, 2) as stock_cost_value')
-            ->selectRaw('ROUND(COALESCE(st.quantity, 0) * products.price, 2) as stock_sale_value')
-            ->selectRaw('ROUND(COALESCE(st.quantity, 0) * (products.price - products.cost), 2) as stock_profit');
+            ->selectRaw('COALESCE(st.frozen, 0) as frozen')
+            ->selectRaw('ROUND(COALESCE(st.owned, 0) * products.cost, 2) as stock_cost_value')
+            ->selectRaw('ROUND(COALESCE(st.owned, 0) * products.price, 2) as stock_sale_value')
+            ->selectRaw('ROUND(COALESCE(st.owned, 0) * (products.price - products.cost), 2) as stock_profit');
     }
 
     /**
@@ -44,8 +46,8 @@ class InventoryValuation
     public function totals(): array
     {
         $row = $this->baseAggregate()->selectRaw(
-            'COUNT(*) as products, SUM(st.quantity) as units, '.
-            'SUM(st.quantity * products.cost) as cost_value, SUM(st.quantity * products.price) as sale_value'
+            'COUNT(*) as products, SUM(st.owned) as units, '.
+            'SUM(st.owned * products.cost) as cost_value, SUM(st.owned * products.price) as sale_value'
         )->first();
 
         return $this->formatTotals($row);
@@ -61,8 +63,8 @@ class InventoryValuation
         return $this->baseAggregate()
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->selectRaw(
-                "COALESCE(categories.name, 'Sin categoría') as category, COUNT(*) as products, SUM(st.quantity) as units, ".
-                'SUM(st.quantity * products.cost) as cost_value, SUM(st.quantity * products.price) as sale_value'
+                "COALESCE(categories.name, 'Sin categoría') as category, COUNT(*) as products, SUM(st.owned) as units, ".
+                'SUM(st.owned * products.cost) as cost_value, SUM(st.owned * products.price) as sale_value'
             )
             ->groupBy('categories.name')
             ->orderByDesc('cost_value')
@@ -76,7 +78,7 @@ class InventoryValuation
         return Stock::query()
             ->toBase()
             ->when($this->branchId, fn ($q) => $q->where('branch_id', $this->branchId))
-            ->selectRaw('product_id, SUM(quantity) as quantity')
+            ->selectRaw('product_id, SUM(quantity) as quantity, SUM(frozen) as frozen, SUM(quantity + frozen) as owned')
             ->groupBy('product_id');
     }
 
@@ -86,7 +88,7 @@ class InventoryValuation
             ->joinSub($this->stockTotals(), 'st', 'st.product_id', '=', 'products.id')
             ->whereNull('products.deleted_at')
             ->where('products.tracks_inventory', true)
-            ->where('st.quantity', '>', 0);
+            ->where('st.owned', '>', 0);
     }
 
     /**

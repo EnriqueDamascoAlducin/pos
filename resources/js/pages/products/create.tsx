@@ -7,10 +7,12 @@ export default function ProductsCreate({
     categories,
     units,
     defaultTaxRate,
+    branches,
 }: {
     categories: Option[];
     units: Unit[];
     defaultTaxRate: string;
+    branches: Option[];
 }) {
     return (
         <>
@@ -21,6 +23,7 @@ export default function ProductsCreate({
                     categories={categories}
                     units={units}
                     defaultTaxRate={defaultTaxRate}
+                    branches={branches}
                 />
             </div>
         </>

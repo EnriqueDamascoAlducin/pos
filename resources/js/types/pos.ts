@@ -26,12 +26,23 @@ export type Product = {
     unit?: { id: number; abbreviation: string };
 };
 
+/** Existencia de un producto en una sucursal. */
+export type BranchStock = {
+    branch_id: number;
+    quantity: string;
+    frozen: string;
+};
+
 /** Producto con el valor de su existencia en bodega. */
 export type ValuedProduct = Product & {
+    /** Disponible para vender. */
     stock: string | number;
+    /** Congelado en traspasos por recibir. */
+    frozen: string | number;
     stock_cost_value: string | number;
     stock_sale_value: string | number;
     stock_profit: string | number;
+    stocks?: BranchStock[];
 };
 
 export type InventoryTotals = {
@@ -40,6 +51,20 @@ export type InventoryTotals = {
     cost_value: string;
     sale_value: string;
     profit: string;
+};
+
+export type TransferSummary = {
+    id: number;
+    type: 'send' | 'request';
+    status: 'requested' | 'pending' | 'received' | 'cancelled';
+    from: string;
+    to: string;
+    user: string;
+    items_count: number;
+    created_at: string;
+    can_approve: boolean;
+    can_receive: boolean;
+    can_cancel: boolean;
 };
 
 export type Paginated<T> = {

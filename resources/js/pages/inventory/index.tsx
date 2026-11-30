@@ -10,6 +10,8 @@ import InventoryController from '@/actions/App/Http/Controllers/InventoryControl
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import AdjustDialog from '@/components/inventory/adjust-dialog';
 import type { AdjustTarget } from '@/components/inventory/adjust-dialog';
+import BranchSelect from '@/components/inventory/branch-select';
+import FrozenNote from '@/components/inventory/frozen-note';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatMoney, formatQuantity } from '@/lib/format';
@@ -23,6 +25,8 @@ type Props = {
     products: Paginated<Row>;
     lowStockCount: number;
     categories: Option[];
+    branches: Option[];
+    branchId: number;
     filters: { search?: string; category_id?: string; low?: string | boolean };
 };
 
@@ -30,6 +34,8 @@ export default function InventoryIndex({
     products,
     lowStockCount,
     categories,
+    branches,
+    branchId,
     filters,
 }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
@@ -44,6 +50,7 @@ export default function InventoryIndex({
                 search: search || undefined,
                 category_id: filters.category_id,
                 low: lowOnly ? '1' : undefined,
+                branch_id: String(branchId),
                 ...patch,
             },
             { preserveState: true, replace: true },
@@ -111,6 +118,11 @@ export default function InventoryIndex({
                             </option>
                         ))}
                     </select>
+                    <BranchSelect
+                        branches={branches}
+                        value={branchId}
+                        onChange={(branch_id) => apply({ branch_id })}
+                    />
                     <label className="flex items-center gap-2 px-2 text-sm">
                         <input
                             type="checkbox"
@@ -176,6 +188,11 @@ export default function InventoryIndex({
                                         >
                                             {formatQuantity(stock)}{' '}
                                             {p.unit.abbreviation}
+                                            <div>
+                                                <FrozenNote
+                                                    quantity={p.frozen}
+                                                />
+                                            </div>
                                         </td>
                                         <td className="px-3 py-2 text-right text-muted-foreground tabular-nums">
                                             {formatQuantity(p.min_stock)}
@@ -196,6 +213,7 @@ export default function InventoryIndex({
                                                             id: p.id,
                                                             name: p.name,
                                                             stock: p.stock,
+                                                            frozen: p.frozen,
                                                             unit: p.unit
                                                                 .abbreviation,
                                                             allowsDecimals:
@@ -216,6 +234,12 @@ export default function InventoryIndex({
                                                     <Link
                                                         href={InventoryController.kardex(
                                                             p.id,
+                                                            {
+                                                                query: {
+                                                                    branch_id:
+                                                                        branchId,
+                                                                },
+                                                            },
                                                         )}
                                                     >
                                                         <History /> Kardex
@@ -256,7 +280,14 @@ export default function InventoryIndex({
                 )}
             </div>
 
-            <AdjustDialog target={target} onClose={() => setTarget(null)} />
+            <AdjustDialog
+                target={target}
+                branch={{
+                    id: branchId,
+                    name: branches.find((b) => b.id === branchId)?.name,
+                }}
+                onClose={() => setTarget(null)}
+            />
         </>
     );
 }

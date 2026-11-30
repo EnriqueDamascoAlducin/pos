@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatMoney } from '@/lib/format';
+import { xsrfToken } from '@/lib/xsrf';
 import { adjustmentsOf, lineTotal, round2, unitPrice } from '@/types/sale';
 import type { CartLine } from '@/types/sale';
 
@@ -32,11 +33,6 @@ type Props = {
     onClose: () => void;
     onApply: (index: number, result: AdjustResult) => void;
 };
-
-function xsrfToken(): string {
-    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-    return match ? decodeURIComponent(match[1]) : '';
-}
 
 export default function AdjustLineDialog({
     index,

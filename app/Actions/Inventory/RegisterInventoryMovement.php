@@ -87,6 +87,31 @@ class RegisterInventoryMovement
     }
 
     /**
+     * Congela (positivo) o descongela (negativo) mercancía de un traspaso. No cambia lo disponible:
+     * eso lo hace handle(). Debe llamarse dentro de una transacción.
+     */
+    public function changeFrozen(int $productId, int $branchId, string $delta): void
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('changeFrozen debe ejecutarse dentro de una transacción.');
+        }
+
+        $stock = Stock::query()
+            ->where('product_id', $productId)
+            ->where('branch_id', $branchId)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $frozen = bcadd((string) $stock->frozen, $delta, 3);
+
+        if (bccomp($frozen, '0', 3) < 0) {
+            throw new LogicException("Existencia congelada inconsistente (producto {$productId}, sucursal {$branchId}).");
+        }
+
+        $stock->update(['frozen' => $frozen]);
+    }
+
+    /**
      * ¿El negocio permite vender aunque no haya existencia? Por defecto, no.
      */
     public static function allowsNegativeStock(): bool

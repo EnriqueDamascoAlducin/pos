@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     Boxes,
     Building2,
     Calculator,
@@ -30,6 +31,7 @@ import ProductController from '@/actions/App/Http/Controllers/ProductController'
 import PurchaseController from '@/actions/App/Http/Controllers/PurchaseController';
 import ReportController from '@/actions/App/Http/Controllers/ReportController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
+import StockTransferController from '@/actions/App/Http/Controllers/StockTransferController';
 import SupplierController from '@/actions/App/Http/Controllers/SupplierController';
 import UserController from '@/actions/App/Http/Controllers/UserController';
 import AppLogo from '@/components/app-logo';
@@ -88,6 +90,12 @@ const sections: { label: string; items: GuardedNavItem[] }[] = [
                 title: 'Existencias',
                 href: InventoryController.index(),
                 icon: Boxes,
+                permission: 'inventory.adjust',
+            },
+            {
+                title: 'Traspasos',
+                href: StockTransferController.index(),
+                icon: ArrowLeftRight,
                 permission: 'inventory.adjust',
             },
             {

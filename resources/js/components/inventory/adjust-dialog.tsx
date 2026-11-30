@@ -19,6 +19,7 @@ export type AdjustTarget = {
     id: number;
     name: string;
     stock: string | number;
+    frozen?: string | number;
     unit: string;
     allowsDecimals: boolean;
 };
@@ -45,9 +46,12 @@ const MODES: { value: Mode; label: string; help: string }[] = [
 
 export default function AdjustDialog({
     target,
+    branch,
     onClose,
 }: {
     target: AdjustTarget | null;
+    /** Sucursal cuya existencia se ajusta. */
+    branch: { id: number; name?: string };
     onClose: () => void;
 }) {
     const [mode, setMode] = useState<Mode>('count');
@@ -84,12 +88,19 @@ export default function AdjustDialog({
                     >
                         {({ errors, processing }) => (
                             <>
+                                <input
+                                    type="hidden"
+                                    name="branch_id"
+                                    value={branch.id}
+                                />
                                 <DialogHeader>
                                     <DialogTitle>
                                         Ajustar inventario
                                     </DialogTitle>
                                     <DialogDescription>
-                                        {target.name} · existencia actual{' '}
+                                        {target.name} · existencia actual
+                                        {branch.name &&
+                                            ` en ${branch.name}`}{' '}
                                         <strong>
                                             {formatQuantity(current)}{' '}
                                             {target.unit}
@@ -148,6 +159,13 @@ export default function AdjustDialog({
                                         required
                                     />
                                     <InputError message={errors.quantity} />
+                                    {Number(target.frozen) > 0 && (
+                                        <p className="text-xs text-sky-700 dark:text-sky-400">
+                                            Hay {formatQuantity(target.frozen)}{' '}
+                                            {target.unit} congeladas en
+                                            traspasos: no las incluyas aquí.
+                                        </p>
+                                    )}
                                     {quantity !== '' && (
                                         <p
                                             className={`text-sm ${result < 0 ? 'text-red-600' : 'text-muted-foreground'}`}

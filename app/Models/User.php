@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -57,6 +58,31 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function currentBranchId(): int
     {
         return $this->branch_id ?? (int) Branch::query()->orderBy('id')->value('id');
+    }
+
+    /**
+     * Sucursales cuyo inventario puede mover: todas las activas si configura el negocio;
+     * si no, solo la suya.
+     *
+     * @return Collection<int, Branch>
+     */
+    public function operableBranches(): Collection
+    {
+        $current = $this->currentBranchId();
+
+        return Branch::query()
+            ->where(fn ($q) => $q->whereKey($current)
+                ->when($this->can('settings.manage'), fn ($q) => $q->orWhere('active', true)))
+            ->orderBy('id')
+            ->get(['id', 'name']);
+    }
+
+    /**
+     * ¿Puede mover mercancía de esta sucursal? La suya, o cualquiera si configura el negocio.
+     */
+    public function canOperateBranch(int $branchId): bool
+    {
+        return $branchId === $this->currentBranchId() || $this->can('settings.manage');
     }
 
     /**

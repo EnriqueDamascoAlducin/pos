@@ -11,10 +11,12 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImportController;
+use App\Http\Controllers\ProductMarginController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\PurchaseImportController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +60,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('{token}', [ProductImportController::class, 'destroy'])->name('.destroy');
     });
 
+    Route::middleware('can:products.manage')->prefix('products/margin')->name('products.margin.')->group(function () {
+        Route::post('preview', [ProductMarginController::class, 'preview'])->name('preview');
+        Route::post('/', [ProductMarginController::class, 'update'])->name('update');
+    });
+
     Route::resource('products', ProductController::class)
         ->except('show')
         ->middleware('can:products.manage');
@@ -92,6 +99,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [InventoryController::class, 'index'])->name('index');
         Route::post('{product}/adjust', [InventoryController::class, 'adjust'])->name('adjust');
         Route::get('{product}/kardex', [InventoryController::class, 'kardex'])->name('kardex');
+    });
+
+    // Traspasos entre sucursales
+    Route::middleware('can:inventory.adjust')->group(function () {
+        Route::resource('transfers', StockTransferController::class)->only(['index', 'create', 'store', 'show']);
+        Route::post('transfers/{transfer}/approve', [StockTransferController::class, 'approve'])->name('transfers.approve');
+        Route::post('transfers/{transfer}/receive', [StockTransferController::class, 'receive'])->name('transfers.receive');
+        Route::post('transfers/{transfer}/cancel', [StockTransferController::class, 'cancel'])->name('transfers.cancel');
     });
 
     // Configuración

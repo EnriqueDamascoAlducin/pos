@@ -18,9 +18,12 @@ export type StockProduct = {
     exact: boolean;
 };
 
-async function fetchProducts(q: string): Promise<StockProduct[]> {
+async function fetchProducts(
+    q: string,
+    branchId?: number,
+): Promise<StockProduct[]> {
     const res = await fetch(
-        `${InventoryController.search.url()}?q=${encodeURIComponent(q)}`,
+        InventoryController.search.url({ query: { q, branch_id: branchId } }),
         {
             headers: {
                 Accept: 'application/json',
@@ -38,8 +41,13 @@ async function fetchProducts(q: string): Promise<StockProduct[]> {
  */
 const ProductSearch = forwardRef<
     HTMLInputElement,
-    { onSelect: (product: StockProduct) => void; placeholder?: string }
->(function ProductSearch({ onSelect, placeholder }, ref) {
+    {
+        onSelect: (product: StockProduct) => void;
+        placeholder?: string;
+        /** Sucursal cuya existencia se muestra (por defecto, la del usuario). */
+        branchId?: number;
+    }
+>(function ProductSearch({ onSelect, placeholder, branchId }, ref) {
     const [term, setTerm] = useState('');
     const [results, setResults] = useState<StockProduct[]>([]);
     const [highlight, setHighlight] = useState(0);
@@ -53,14 +61,14 @@ const ProductSearch = forwardRef<
         }
         const current = ++seq.current;
         const t = setTimeout(async () => {
-            const found = await fetchProducts(q);
+            const found = await fetchProducts(q, branchId);
             if (current === seq.current) {
                 setResults(found);
                 setHighlight(0);
             }
         }, 250);
         return () => clearTimeout(t);
-    }, [term]);
+    }, [term, branchId]);
 
     const choose = (p: StockProduct) => {
         onSelect(p);
@@ -78,7 +86,7 @@ const ProductSearch = forwardRef<
         }
 
         seq.current++;
-        const found = await fetchProducts(q);
+        const found = await fetchProducts(q, branchId);
         const exact =
             found.find((p) => p.exact) ??
             (found.length === 1 ? found[0] : undefined);

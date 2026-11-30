@@ -108,7 +108,9 @@ class ProductRequest extends FormRequest
             'active' => ['boolean'],
 
             // Solo al dar de alta.
-            'initial_stock' => [Rule::excludeIf($product !== null), 'nullable', 'numeric', 'min:0'],
+            'initial_stocks' => [Rule::excludeIf($product !== null), 'nullable', 'array'],
+            'initial_stocks.*.branch_id' => ['required', 'integer', 'distinct', Rule::in($this->user()->operableBranches()->modelKeys())],
+            'initial_stocks.*.quantity' => ['nullable', 'decimal:0,3', 'min:0', 'max:99999999'],
         ];
     }
 
@@ -130,7 +132,9 @@ class ProductRequest extends FormRequest
             'min_stock' => 'existencia mínima',
             'min_sale_quantity' => 'cantidad mínima de venta',
             'sale_step' => 'múltiplo de venta',
-            'initial_stock' => 'existencia inicial',
+            'initial_stocks' => 'existencia inicial',
+            'initial_stocks.*.branch_id' => 'sucursal',
+            'initial_stocks.*.quantity' => 'existencia inicial',
         ];
     }
 }

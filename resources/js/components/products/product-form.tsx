@@ -2,10 +2,16 @@ import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import ProductController from '@/actions/App/Http/Controllers/ProductController';
 import InputError from '@/components/input-error';
+import FrozenNote from '@/components/inventory/frozen-note';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatMoney, formatQuantity, marginPercent } from '@/lib/format';
+import {
+    formatMoney,
+    formatQuantity,
+    markupPercent,
+    priceFromMarkup,
+} from '@/lib/format';
 import type { Option, Unit, ValuedProduct } from '@/types/pos';
 
 type Props = {
@@ -13,6 +19,8 @@ type Props = {
     categories: Option[];
     units: Unit[];
     defaultTaxRate?: string;
+    /** Al dar de alta: donde puede cargar existencia. Al editar: las del desglose. */
+    branches: Option[];
 };
 
 const selectClass =
@@ -47,11 +55,41 @@ export default function ProductForm({
     categories,
     units,
     defaultTaxRate,
+    branches,
 }: Props) {
     const isEdit = !!product;
     const [cost, setCost] = useState(product?.cost ?? '');
     const [price, setPrice] = useState(product?.price ?? '');
-    const [initialStock, setInitialStock] = useState('');
+    const [percent, setPercent] = useState(
+        markupPercent(product?.cost ?? '', product?.price ?? ''),
+    );
+    // Lo último que capturó (% o venta) manda cuando cambia la compra.
+    const [fixedPercent, setFixedPercent] = useState(false);
+
+    const changeCost = (value: string) => {
+        setCost(value);
+
+        if (fixedPercent) {
+            setPrice(priceFromMarkup(value, percent) ?? price);
+        } else {
+            setPercent(markupPercent(value, price));
+        }
+    };
+
+    const changePercent = (value: string) => {
+        setPercent(value);
+        setFixedPercent(value !== '');
+        setPrice(priceFromMarkup(cost, value) ?? price);
+    };
+
+    const changePrice = (value: string) => {
+        setPrice(value);
+        setFixedPercent(false);
+        setPercent(markupPercent(cost, value));
+    };
+    const [initialStocks, setInitialStocks] = useState<Record<number, string>>(
+        {},
+    );
 
     // Reglas de venta: piezas completas desde 1; a granel desde 0.1 en cualquier fracción.
     const [unitId, setUnitId] = useState<number>(
@@ -80,8 +118,22 @@ export default function ProductForm({
         }
     };
 
-    const margin = marginPercent(cost, price);
-    const stock = isEdit ? Number(product.stock) : Number(initialStock || 0);
+    const profit =
+        cost !== '' && price !== '' ? Number(price) - Number(cost) : null;
+    const stockByBranch = branches.map((b) => ({
+        ...b,
+        quantity: Number(
+            isEdit
+                ? (product.stocks?.find((s) => s.branch_id === b.id)
+                      ?.quantity ?? 0)
+                : initialStocks[b.id] || 0,
+        ),
+    }));
+    const frozen = Number(product?.frozen ?? 0);
+    // Lo congelado en traspasos no se vende, pero sigue siendo mercancía en bodega.
+    const stock = isEdit
+        ? Number(product.stock) + frozen
+        : stockByBranch.reduce((sum, b) => sum + b.quantity, 0);
 
     const formProps = isEdit
         ? ProductController.update.form(product.id)
@@ -168,52 +220,71 @@ export default function ProductForm({
                                 Precios
                             </h2>
 
-                            <Field
-                                label="Precio de compra *"
-                                error={errors.cost}
-                                hint="Lo que te cuesta cada unidad"
-                            >
-                                <Input
-                                    name="cost"
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    inputMode="decimal"
-                                    value={cost}
-                                    onChange={(e) => setCost(e.target.value)}
-                                    required
-                                />
-                            </Field>
+                            <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
+                                <Field
+                                    label="Precio de compra *"
+                                    error={errors.cost}
+                                    hint="Lo que te cuesta cada unidad"
+                                >
+                                    <Input
+                                        name="cost"
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        inputMode="decimal"
+                                        value={cost}
+                                        onChange={(e) =>
+                                            changeCost(e.target.value)
+                                        }
+                                        required
+                                    />
+                                </Field>
 
-                            <Field
-                                label="Precio de venta *"
-                                error={errors.price}
-                                hint="Precio al público"
-                            >
-                                <Input
-                                    name="price"
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    inputMode="decimal"
-                                    value={price}
-                                    onChange={(e) => setPrice(e.target.value)}
-                                    required
-                                />
-                            </Field>
+                                {/* Sin name: solo ayuda a calcular, no se guarda. */}
+                                <Field
+                                    label="% de ganancia"
+                                    hint="Sobre el precio de compra"
+                                >
+                                    <Input
+                                        aria-label="% de ganancia"
+                                        type="number"
+                                        step="any"
+                                        min="-100"
+                                        inputMode="decimal"
+                                        value={percent}
+                                        onChange={(e) =>
+                                            changePercent(e.target.value)
+                                        }
+                                    />
+                                </Field>
 
-                            {margin !== null && (
+                                <Field
+                                    label="Precio de venta *"
+                                    error={errors.price}
+                                    hint="Precio al público"
+                                >
+                                    <Input
+                                        name="price"
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        inputMode="decimal"
+                                        value={price}
+                                        onChange={(e) =>
+                                            changePrice(e.target.value)
+                                        }
+                                        required
+                                    />
+                                </Field>
+                            </div>
+
+                            {profit !== null && (
                                 <p
-                                    className={`text-sm sm:col-span-2 ${margin < 0 ? 'text-red-600' : 'text-muted-foreground'}`}
+                                    className={`text-sm sm:col-span-2 ${profit < 0 ? 'text-red-600' : 'text-muted-foreground'}`}
                                 >
                                     Ganancia por unidad:{' '}
-                                    <strong>
-                                        {formatMoney(
-                                            Number(price) - Number(cost),
-                                        )}
-                                    </strong>{' '}
-                                    ({margin.toFixed(1)}% de margen)
-                                    {margin < 0 &&
+                                    <strong>{formatMoney(profit)}</strong>
+                                    {profit < 0 &&
                                         ' — estás vendiendo por debajo del costo'}
                                 </p>
                             )}
@@ -344,24 +415,41 @@ export default function ProductForm({
                                 Inventario
                             </h2>
 
-                            {!isEdit && (
-                                <Field
-                                    label="Existencia inicial"
-                                    error={errors.initial_stock}
-                                    hint="Se registra como movimiento de inventario"
-                                >
-                                    <Input
-                                        name="initial_stock"
-                                        type="number"
-                                        step="0.001"
-                                        min="0"
-                                        value={initialStock}
-                                        onChange={(e) =>
-                                            setInitialStock(e.target.value)
+                            {!isEdit &&
+                                branches.map((b, i) => (
+                                    <Field
+                                        key={b.id}
+                                        label={`Existencia inicial en ${b.name}`}
+                                        error={
+                                            errors[
+                                                `initial_stocks.${i}.quantity`
+                                            ] ??
+                                            errors[
+                                                `initial_stocks.${i}.branch_id`
+                                            ]
                                         }
-                                    />
-                                </Field>
-                            )}
+                                        hint="Se registra como movimiento de inventario"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name={`initial_stocks[${i}][branch_id]`}
+                                            value={b.id}
+                                        />
+                                        <Input
+                                            name={`initial_stocks[${i}][quantity]`}
+                                            type="number"
+                                            step="0.001"
+                                            min="0"
+                                            value={initialStocks[b.id] ?? ''}
+                                            onChange={(e) =>
+                                                setInitialStocks((prev) => ({
+                                                    ...prev,
+                                                    [b.id]: e.target.value,
+                                                }))
+                                            }
+                                        />
+                                    </Field>
+                                ))}
 
                             <Field
                                 label="Existencia mínima"
@@ -423,6 +511,23 @@ export default function ProductForm({
                                         {formatQuantity(stock)}
                                     </dd>
                                 </div>
+                                {frozen > 0 && (
+                                    <div className="text-right">
+                                        <FrozenNote quantity={frozen} />
+                                    </div>
+                                )}
+                                {stockByBranch.length > 1 &&
+                                    stockByBranch.map((b) => (
+                                        <div
+                                            key={b.id}
+                                            className="flex justify-between pl-3 text-xs text-muted-foreground"
+                                        >
+                                            <dt>{b.name}</dt>
+                                            <dd className="tabular-nums">
+                                                {formatQuantity(b.quantity)}
+                                            </dd>
+                                        </div>
+                                    ))}
                                 <div className="flex justify-between">
                                     <dt className="text-muted-foreground">
                                         A precio de compra

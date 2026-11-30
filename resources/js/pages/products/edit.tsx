@@ -7,10 +7,12 @@ export default function ProductsEdit({
     product,
     categories,
     units,
+    branches,
 }: {
     product: ValuedProduct;
     categories: Option[];
     units: Unit[];
+    branches: Option[];
 }) {
     return (
         <>
@@ -21,6 +23,7 @@ export default function ProductsEdit({
                     product={product}
                     categories={categories}
                     units={units}
+                    branches={branches}
                 />
             </div>
         </>

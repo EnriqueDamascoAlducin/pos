@@ -1,14 +1,22 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { confirmDialog } from '@/components/confirm-dialog';
-import { FileUp, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { FileUp, Pencil, Percent, Plus, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import ProductController from '@/actions/App/Http/Controllers/ProductController';
 import ProductImportController from '@/actions/App/Http/Controllers/ProductImportController';
+import BranchSelect from '@/components/inventory/branch-select';
+import FrozenNote from '@/components/inventory/frozen-note';
 import InventoryValueCards from '@/components/inventory-value-cards';
+import MarginDialog from '@/components/products/margin-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatMoney, formatQuantity } from '@/lib/format';
+import {
+    formatMoney,
+    formatPercent,
+    formatQuantity,
+    markupPercent,
+} from '@/lib/format';
 import type {
     InventoryTotals,
     Option,
@@ -20,28 +28,54 @@ type Props = {
     products: Paginated<ValuedProduct>;
     totals: InventoryTotals;
     categories: Option[];
-    filters: { search?: string; category_id?: string };
+    branches: Option[];
+    filters: { search?: string; category_id?: string; branch_id?: string };
 };
 
 export default function ProductsIndex({
     products,
     totals,
     categories,
+    branches,
     filters,
 }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
 
+    // La selección se conserva al cambiar de página y se limpia al cambiar los filtros.
+    const [selected, setSelected] = useState<number[]>([]);
+    const [editingMargin, setEditingMargin] = useState(false);
+
+    const pageIds = products.data.map((p) => p.id);
+    const pageSelected =
+        pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
+
+    const togglePage = () =>
+        setSelected((prev) =>
+            pageSelected
+                ? prev.filter((id) => !pageIds.includes(id))
+                : [...new Set([...prev, ...pageIds])],
+        );
+
+    const toggle = (id: number) =>
+        setSelected((prev) =>
+            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+        );
+
     const applyFilters = (extra: Record<string, string | undefined> = {}) => {
+        setSelected([]);
         router.get(
             ProductController.index.url(),
             {
                 search: search || undefined,
                 category_id: filters.category_id,
+                branch_id: filters.branch_id,
                 ...extra,
             },
             { preserveState: true, replace: true },
         );
     };
+
+    const showBreakdown = branches.length > 1 && !filters.branch_id;
 
     const destroy = async (product: ValuedProduct) => {
         const ok = await confirmDialog({
@@ -55,6 +89,10 @@ export default function ProductsIndex({
         if (ok) {
             router.delete(ProductController.destroy.url(product.id), {
                 preserveScroll: true,
+                onSuccess: () =>
+                    setSelected((prev) =>
+                        prev.filter((id) => id !== product.id),
+                    ),
             });
         }
     };
@@ -66,7 +104,15 @@ export default function ProductsIndex({
             <div className="flex flex-1 flex-col gap-4 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h1 className="text-xl font-semibold">Productos</h1>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                        <Button
+                            variant="outline"
+                            disabled={products.total === 0}
+                            onClick={() => setEditingMargin(true)}
+                        >
+                            <Percent /> Actualizar ganancia
+                            {selected.length > 0 && ` (${selected.length})`}
+                        </Button>
                         <Button variant="outline" asChild>
                             <Link href={ProductImportController.create()}>
                                 <FileUp /> Importar CSV
@@ -114,6 +160,12 @@ export default function ProductsIndex({
                             </option>
                         ))}
                     </select>
+                    <BranchSelect
+                        branches={branches}
+                        value={filters.branch_id}
+                        onChange={(branch_id) => applyFilters({ branch_id })}
+                        allLabel="Todas las sucursales"
+                    />
                     <Button type="submit" variant="secondary">
                         Buscar
                     </Button>
@@ -123,6 +175,14 @@ export default function ProductsIndex({
                     <table className="w-full text-sm">
                         <thead className="bg-muted/50 text-left text-xs text-muted-foreground uppercase">
                             <tr>
+                                <th className="w-8 py-2 pl-3">
+                                    <input
+                                        type="checkbox"
+                                        aria-label="Seleccionar los de esta página"
+                                        checked={pageSelected}
+                                        onChange={togglePage}
+                                    />
+                                </th>
                                 <th className="px-3 py-2">SKU / Código</th>
                                 <th className="px-3 py-2">Producto</th>
                                 <th className="px-3 py-2 text-right">
@@ -130,6 +190,9 @@ export default function ProductsIndex({
                                 </th>
                                 <th className="px-3 py-2 text-right">
                                     P. compra
+                                </th>
+                                <th className="px-3 py-2 text-right">
+                                    % Ganancia
                                 </th>
                                 <th className="px-3 py-2 text-right">
                                     P. venta
@@ -150,7 +213,7 @@ export default function ProductsIndex({
                             {products.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={9}
+                                        colSpan={11}
                                         className="px-3 py-8 text-center text-muted-foreground"
                                     >
                                         No hay productos.
@@ -162,8 +225,20 @@ export default function ProductsIndex({
                                     p.tracks_inventory &&
                                     Number(p.stock) <= Number(p.min_stock);
 
+                                const percent = markupPercent(p.cost, p.price);
+
                                 return (
                                     <tr key={p.id} className="border-t">
+                                        <td className="py-2 pl-3">
+                                            <input
+                                                type="checkbox"
+                                                aria-label={`Seleccionar ${p.name}`}
+                                                checked={selected.includes(
+                                                    p.id,
+                                                )}
+                                                onChange={() => toggle(p.id)}
+                                            />
+                                        </td>
                                         <td className="px-3 py-2 font-mono text-xs">
                                             {p.sku ?? p.barcode ?? '—'}
                                         </td>
@@ -190,9 +265,63 @@ export default function ProductsIndex({
                                             {p.tracks_inventory
                                                 ? `${formatQuantity(p.stock)} ${p.unit?.abbreviation ?? ''}`
                                                 : 'N/A'}
+                                            {!showBreakdown && (
+                                                <div>
+                                                    <FrozenNote
+                                                        quantity={p.frozen}
+                                                    />
+                                                </div>
+                                            )}
+                                            {showBreakdown &&
+                                                p.tracks_inventory && (
+                                                    <ul className="mt-1 text-xs font-normal whitespace-nowrap text-muted-foreground">
+                                                        {branches.map((b) => {
+                                                            const branchStock =
+                                                                p.stocks?.find(
+                                                                    (s) =>
+                                                                        s.branch_id ===
+                                                                        b.id,
+                                                                );
+                                                            const quantity =
+                                                                branchStock?.quantity ??
+                                                                '0';
+
+                                                            return (
+                                                                <li
+                                                                    key={b.id}
+                                                                    className={
+                                                                        Number(
+                                                                            quantity,
+                                                                        ) <=
+                                                                        Number(
+                                                                            p.min_stock,
+                                                                        )
+                                                                            ? 'text-red-600'
+                                                                            : ''
+                                                                    }
+                                                                >
+                                                                    {b.name}:{' '}
+                                                                    {formatQuantity(
+                                                                        quantity,
+                                                                    )}{' '}
+                                                                    <FrozenNote
+                                                                        quantity={
+                                                                            branchStock?.frozen
+                                                                        }
+                                                                    />
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                )}
                                         </td>
                                         <td className="px-3 py-2 text-right tabular-nums">
                                             {formatMoney(p.cost)}
+                                        </td>
+                                        <td
+                                            className={`px-3 py-2 text-right tabular-nums ${Number(percent) < 0 ? 'text-red-600' : ''}`}
+                                        >
+                                            {formatPercent(percent)}
                                         </td>
                                         <td className="px-3 py-2 text-right tabular-nums">
                                             {formatMoney(p.price)}
@@ -283,6 +412,19 @@ export default function ProductsIndex({
                     </div>
                 </div>
             </div>
+
+            {editingMargin && (
+                <MarginDialog
+                    selectedIds={selected}
+                    filteredTotal={products.total}
+                    filters={filters}
+                    onClose={() => setEditingMargin(false)}
+                    onUpdated={() => {
+                        setEditingMargin(false);
+                        setSelected([]);
+                    }}
+                />
+            )}
         </>
     );
 }

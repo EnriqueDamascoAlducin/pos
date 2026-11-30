@@ -63,7 +63,7 @@ class PosController extends Controller
         }
 
         $branchId = $request->user()->openCashSession()?->cashRegister->branch_id
-            ?? $request->user()->branch_id;
+            ?? $request->user()->currentBranchId();
 
         $products = Product::query()
             ->active()
@@ -76,7 +76,7 @@ class PosController extends Controller
 
         $stock = Stock::query()
             ->whereIn('product_id', $products->pluck('id'))
-            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->where('branch_id', $branchId)
             ->pluck('quantity', 'product_id');
 
         return response()->json($products->map(fn (Product $p) => [

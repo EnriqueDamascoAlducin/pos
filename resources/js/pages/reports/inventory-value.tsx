@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import ReportController from '@/actions/App/Http/Controllers/ReportController';
+import FrozenNote from '@/components/inventory/frozen-note';
 import InventoryValueCards from '@/components/inventory-value-cards';
 import { formatMoney, formatQuantity } from '@/lib/format';
 import type { InventoryTotals, Option, ValuedProduct } from '@/types/pos';
@@ -168,6 +169,11 @@ export default function InventoryValueReport({
                                         <td className={num}>
                                             {formatQuantity(p.stock)}{' '}
                                             {p.unit?.abbreviation}
+                                            <div>
+                                                <FrozenNote
+                                                    quantity={p.frozen}
+                                                />
+                                            </div>
                                         </td>
                                         <td className={num}>
                                             {formatMoney(p.cost)}

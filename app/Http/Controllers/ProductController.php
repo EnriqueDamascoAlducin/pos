@@ -25,12 +25,14 @@ class ProductController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer'],
+            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
         ]);
 
-        $valuation = new InventoryValuation;
+        // Sin sucursal elegida, la existencia es la suma de todas.
+        $valuation = new InventoryValuation($filters['branch_id'] ?? null);
 
         $products = $valuation->products()
-            ->with('category:id,name', 'unit:id,abbreviation')
+            ->with('category:id,name', 'unit:id,abbreviation', 'stocks:id,product_id,branch_id,quantity,frozen')
             ->search($filters['search'] ?? null)
             ->when($filters['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
             ->orderBy('name')
@@ -41,25 +43,34 @@ class ProductController extends Controller
             'products' => $products,
             'totals' => $valuation->totals(),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
+            'branches' => Branch::forInventory()->get(['id', 'name']),
             'filters' => $filters,
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('products/create', $this->formOptions());
+        return Inertia::render('products/create', [
+            'branches' => $request->user()->operableBranches(),
+            ...$this->formOptions(),
+        ]);
     }
 
     public function store(ProductRequest $request, RegisterInventoryMovement $inventory): RedirectResponse
     {
         DB::transaction(function () use ($request, $inventory) {
-            $product = Product::create(Arr::except($request->validated(), 'initial_stock'));
+            $product = Product::create(Arr::except($request->validated(), 'initial_stocks'));
 
-            $initial = (string) ($request->validated('initial_stock') ?? '0');
-            if (bccomp($initial, '0', 3) === 1) {
+            foreach ($request->validated('initial_stocks') ?? [] as $row) {
+                $initial = (string) ($row['quantity'] ?? '0');
+
+                if (bccomp($initial, '0', 3) !== 1) {
+                    continue;
+                }
+
                 $inventory->handle(
                     product: $product,
-                    branchId: $request->user()->branch_id ?? Branch::query()->value('id'),
+                    branchId: (int) $row['branch_id'],
                     type: InventoryMovementType::Adjustment,
                     quantity: $initial,
                     user: $request->user(),
@@ -77,7 +88,11 @@ class ProductController extends Controller
     public function edit(Product $product): Response
     {
         return Inertia::render('products/edit', [
-            'product' => (new InventoryValuation)->products()->whereKey($product->id)->firstOrFail(),
+            'product' => (new InventoryValuation)->products()
+                ->with('stocks:id,product_id,branch_id,quantity,frozen')
+                ->whereKey($product->id)
+                ->firstOrFail(),
+            'branches' => Branch::forInventory()->get(['id', 'name']),
             ...$this->formOptions($product->unit_id),
         ]);
     }
