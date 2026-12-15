@@ -75,7 +75,11 @@ export default function ProductsIndex({
         );
     };
 
-    const showBreakdown = branches.length > 1 && !filters.branch_id;
+    // Siempre se ve de qué sucursal es la existencia (aunque solo haya una).
+    const visibleBranches = filters.branch_id
+        ? branches.filter((b) => String(b.id) === String(filters.branch_id))
+        : branches;
+    const showBreakdown = visibleBranches.length > 0;
 
     const destroy = async (product: ValuedProduct) => {
         const ok = await confirmDialog({
@@ -275,43 +279,48 @@ export default function ProductsIndex({
                                             {showBreakdown &&
                                                 p.tracks_inventory && (
                                                     <ul className="mt-1 text-xs font-normal whitespace-nowrap text-muted-foreground">
-                                                        {branches.map((b) => {
-                                                            const branchStock =
-                                                                p.stocks?.find(
-                                                                    (s) =>
-                                                                        s.branch_id ===
-                                                                        b.id,
-                                                                );
-                                                            const quantity =
-                                                                branchStock?.quantity ??
-                                                                '0';
+                                                        {visibleBranches.map(
+                                                            (b) => {
+                                                                const branchStock =
+                                                                    p.stocks?.find(
+                                                                        (s) =>
+                                                                            s.branch_id ===
+                                                                            b.id,
+                                                                    );
+                                                                const quantity =
+                                                                    branchStock?.quantity ??
+                                                                    '0';
 
-                                                            return (
-                                                                <li
-                                                                    key={b.id}
-                                                                    className={
-                                                                        Number(
-                                                                            quantity,
-                                                                        ) <=
-                                                                        Number(
-                                                                            p.min_stock,
-                                                                        )
-                                                                            ? 'text-red-600'
-                                                                            : ''
-                                                                    }
-                                                                >
-                                                                    {b.name}:{' '}
-                                                                    {formatQuantity(
-                                                                        quantity,
-                                                                    )}{' '}
-                                                                    <FrozenNote
-                                                                        quantity={
-                                                                            branchStock?.frozen
+                                                                return (
+                                                                    <li
+                                                                        key={
+                                                                            b.id
                                                                         }
-                                                                    />
-                                                                </li>
-                                                            );
-                                                        })}
+                                                                        className={
+                                                                            Number(
+                                                                                quantity,
+                                                                            ) <=
+                                                                            Number(
+                                                                                p.min_stock,
+                                                                            )
+                                                                                ? 'text-red-600'
+                                                                                : ''
+                                                                        }
+                                                                    >
+                                                                        {b.name}
+                                                                        :{' '}
+                                                                        {formatQuantity(
+                                                                            quantity,
+                                                                        )}{' '}
+                                                                        <FrozenNote
+                                                                            quantity={
+                                                                                branchStock?.frozen
+                                                                            }
+                                                                        />
+                                                                    </li>
+                                                                );
+                                                            },
+                                                        )}
                                                     </ul>
                                                 )}
                                         </td>

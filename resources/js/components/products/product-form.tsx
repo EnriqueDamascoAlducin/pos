@@ -516,7 +516,7 @@ export default function ProductForm({
                                         <FrozenNote quantity={frozen} />
                                     </div>
                                 )}
-                                {stockByBranch.length > 1 &&
+                                {stockByBranch.length > 0 &&
                                     stockByBranch.map((b) => (
                                         <div
                                             key={b.id}
