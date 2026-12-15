@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\CashRegister;
+use App\Models\CashSession;
+use App\Models\StockTransfer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,6 +46,9 @@ class BranchController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // Una sucursal nueva siempre nace activa.
+        $request->merge(['active' => true]);
+
         $branch = Branch::create($this->validatedBranch($request));
         $branch->cashRegisters()->create(['name' => 'Caja 1']);
 
@@ -54,7 +59,16 @@ class BranchController extends Controller
 
     public function update(Request $request, Branch $branch): RedirectResponse
     {
-        $branch->update($this->validatedBranch($request));
+        // Checkbox sin marcar no se envía: ausente = desactivada.
+        $request->merge(['active' => $request->boolean('active')]);
+
+        $data = $this->validatedBranch($request);
+
+        if ($branch->active && ! $data['active']) {
+            $this->ensureCanDeactivate($branch);
+        }
+
+        $branch->update($data);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Sucursal actualizada.']);
 
@@ -95,12 +109,34 @@ class BranchController extends Controller
     }
 
     /**
+     * No se desactiva una sucursal con un turno de caja abierto o traspasos sin cerrar.
+     */
+    private function ensureCanDeactivate(Branch $branch): void
+    {
+        $openSessions = CashSession::query()
+            ->whereNull('closed_at')
+            ->whereHas('cashRegister', fn ($q) => $q->where('branch_id', $branch->id))
+            ->exists();
+
+        if ($openSessions) {
+            throw ValidationException::withMessages(['active' => 'No puedes desactivar la sucursal: tiene un turno de caja abierto. Ciérralo primero.']);
+        }
+
+        $openTransfers = StockTransfer::query()
+            ->whereIn('status', [StockTransfer::STATUS_REQUESTED, StockTransfer::STATUS_PENDING])
+            ->where(fn ($q) => $q->where('from_branch_id', $branch->id)->orWhere('to_branch_id', $branch->id))
+            ->exists();
+
+        if ($openTransfers) {
+            throw ValidationException::withMessages(['active' => 'No puedes desactivar la sucursal: tiene traspasos pendientes. Recíbelos o cancélalos primero.']);
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function validatedBranch(Request $request): array
     {
-        $request->merge(['active' => $request->boolean('active', true)]);
-
         return $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],

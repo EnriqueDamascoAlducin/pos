@@ -1,8 +1,9 @@
 import { Form, Head, router } from '@inertiajs/react';
-import { promptDialog } from '@/components/confirm-dialog';
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, Power, PowerOff } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import BranchController from '@/actions/App/Http/Controllers/Admin/BranchController';
+import { confirmDialog, promptDialog } from '@/components/confirm-dialog';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -66,6 +67,48 @@ export default function Branches({ branches }: { branches: Branch[] }) {
             { preserveScroll: true },
         );
 
+    const toggleBranch = async (b: Branch) => {
+        const ok = await confirmDialog(
+            b.active
+                ? {
+                      title: `¿Desactivar ${b.name}?`,
+                      description:
+                          'Ya no aparecerá para vender, traspasar ni ajustar existencias. Su inventario y su historial se conservan y puedes volver a activarla cuando quieras.',
+                      confirmText: 'Sí, desactivar',
+                      cancelText: 'Cancelar',
+                      destructive: true,
+                  }
+                : {
+                      title: `¿Activar ${b.name}?`,
+                      description:
+                          'Volverá a estar disponible para vender, traspasar y ajustar existencias.',
+                      confirmText: 'Sí, activar',
+                      cancelText: 'Cancelar',
+                  },
+        );
+
+        if (!ok) return;
+
+        router.put(
+            BranchController.update.url(b.id),
+            {
+                name: b.name,
+                address: b.address ?? '',
+                phone: b.phone ?? '',
+                active: !b.active,
+            },
+            {
+                preserveScroll: true,
+                onError: (errors) =>
+                    toast.error(
+                        errors.active ??
+                            Object.values(errors)[0] ??
+                            'No se pudo actualizar la sucursal.',
+                    ),
+            },
+        );
+    };
+
     const addRegister = async (b: Branch) => {
         const name = await promptDialog({
             title: `Nueva caja en ${b.name}`,
@@ -121,14 +164,37 @@ export default function Branches({ branches }: { branches: Branch[] }) {
                                         · {b.users_count} usuarios
                                     </p>
                                 </div>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label="Editar sucursal"
-                                    onClick={() => openForm(b)}
-                                >
-                                    <Pencil />
-                                </Button>
+                                <div className="flex gap-1">
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label="Editar sucursal"
+                                        title="Editar"
+                                        onClick={() => openForm(b)}
+                                    >
+                                        <Pencil />
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        aria-label={
+                                            b.active
+                                                ? 'Desactivar sucursal'
+                                                : 'Activar sucursal'
+                                        }
+                                        title={
+                                            b.active ? 'Desactivar' : 'Activar'
+                                        }
+                                        className={
+                                            b.active
+                                                ? 'text-destructive hover:text-destructive'
+                                                : 'text-green-600 hover:text-green-600'
+                                        }
+                                        onClick={() => toggleBranch(b)}
+                                    >
+                                        {b.active ? <PowerOff /> : <Power />}
+                                    </Button>
+                                </div>
                             </div>
 
                             <ul className="grid gap-1">
@@ -235,6 +301,9 @@ export default function Branches({ branches }: { branches: Branch[] }) {
                                         />
                                         Activa
                                     </label>
+                                )}
+                                {editing && (
+                                    <InputError message={errors.active} />
                                 )}
                                 {!editing && (
                                     <p className="text-xs text-muted-foreground">
