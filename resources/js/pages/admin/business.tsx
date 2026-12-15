@@ -1,10 +1,12 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import BusinessSettingsController from '@/actions/App/Http/Controllers/Admin/BusinessSettingsController';
 import InputError from '@/components/input-error';
+import { ColorSettings } from '@/components/settings/color-settings';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { ThemeColors } from '@/types';
 
 type Settings = {
     business_name: string | null;
@@ -19,10 +21,13 @@ type Settings = {
 export default function BusinessSettings({
     settings,
     logoUrl,
+    colorDefaults,
 }: {
     settings: Settings;
     logoUrl: string | null;
+    colorDefaults: ThemeColors;
 }) {
+    const { colors } = usePage().props;
     const [preview, setPreview] = useState<string | null>(logoUrl);
     const [removeLogo, setRemoveLogo] = useState(false);
 
@@ -211,6 +216,12 @@ export default function BusinessSettings({
                                     </span>
                                 </label>
                             </section>
+
+                            <ColorSettings
+                                initial={colors}
+                                defaults={colorDefaults}
+                                errors={errors}
+                            />
 
                             <div>
                                 <Button type="submit" disabled={processing}>

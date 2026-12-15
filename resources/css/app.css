@@ -157,3 +157,71 @@
         color: var(--popover-foreground);
     }
 }
+
+/* Colores configurables en Configuración > Datos del negocio. Los valores reales
+   llegan como variables desde <ThemeColorsStyle />; aquí van los predeterminados. */
+:root {
+    --grid-head-bg: #1e3a8a;
+    --grid-head-fg: #ffffff;
+    --grid-stripe: #3b82f6;
+    --grid-hover: #f59e0b;
+    --sales-primary: #16a34a;
+    --sales-primary-fg: #ffffff;
+    --sales-cancelled: #ef4444;
+}
+
+/* Sin capa: debe ganarle a bg-muted / text-muted-foreground de los encabezados. */
+table > thead {
+    background-color: var(--grid-head-bg);
+    color: var(--grid-head-fg);
+}
+
+table > thead th {
+    color: inherit;
+}
+
+.sales-primary-btn {
+    background-color: var(--sales-primary);
+    color: var(--sales-primary-fg);
+}
+
+.sales-primary-btn:hover:not(:disabled) {
+    background-color: var(--sales-primary);
+    filter: brightness(0.92);
+}
+
+.sales-total-box {
+    background-color: color-mix(
+        in oklab,
+        var(--sales-primary) 12%,
+        transparent
+    );
+    border-color: color-mix(in oklab, var(--sales-primary) 45%, transparent);
+}
+
+/* En capa base: una fila con su propio fondo (utilidad) lo conserva. */
+@layer base {
+    table > tbody > tr:nth-child(even) {
+        background-color: color-mix(
+            in oklab,
+            var(--grid-stripe) 8%,
+            transparent
+        );
+    }
+
+    table > tbody > tr:hover {
+        background-color: color-mix(
+            in oklab,
+            var(--grid-hover) 16%,
+            transparent
+        );
+    }
+
+    table > tbody > tr.sale-cancelled {
+        background-color: color-mix(
+            in oklab,
+            var(--sales-cancelled) 12%,
+            transparent
+        );
+    }
+}

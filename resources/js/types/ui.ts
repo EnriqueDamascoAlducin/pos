@@ -19,3 +19,13 @@ export type AuthLayoutProps = {
     title?: string;
     description?: string;
 };
+
+/** Colores configurables en Datos del negocio (hex #rrggbb). */
+export type ThemeColors = {
+    color_grid_header_bg: string;
+    color_grid_header_text: string;
+    color_grid_stripe: string;
+    color_grid_hover: string;
+    color_sales_primary: string;
+    color_sales_cancelled: string;
+};

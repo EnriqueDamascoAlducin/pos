@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Http\Controllers\Admin\BusinessSettingsController;
 use App\Models\Setting;
+use App\Support\ThemeColors;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => fn () => Setting::get('business_name') ?: config('app.name'),
             'logoUrl' => fn () => BusinessSettingsController::logoUrl(),
+            'colors' => fn () => ThemeColors::current(),
             'auth' => [
                 'user' => $request->user(),
                 'permissions' => fn () => $request->user()?->getAllPermissions()->pluck('name') ?? [],

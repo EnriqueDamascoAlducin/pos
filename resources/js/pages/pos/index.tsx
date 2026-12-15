@@ -828,7 +828,7 @@ export default function Pos({
                         )}
                     </div>
 
-                    <div className="rounded-xl border bg-muted/40 p-4">
+                    <div className="sales-total-box rounded-xl border bg-muted/40 p-4">
                         <div className="flex justify-between text-sm text-muted-foreground">
                             <span>Artículos</span>
                             <span className="tabular-nums">
@@ -845,7 +845,7 @@ export default function Pos({
 
                     <Button
                         size="lg"
-                        className="h-14 text-lg"
+                        className="sales-primary-btn h-14 text-lg"
                         onClick={openPayment}
                         disabled={cart.length === 0}
                     >

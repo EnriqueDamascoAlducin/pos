@@ -143,7 +143,7 @@ export default function SalesIndex({ sales, filters, can }: Props) {
                                 return (
                                     <tr
                                         key={s.id}
-                                        className={`border-t ${cancelled ? 'text-muted-foreground' : ''}`}
+                                        className={`border-t ${cancelled ? 'sale-cancelled text-muted-foreground' : ''}`}
                                     >
                                         <td className="px-3 py-2 font-mono">
                                             {s.folio}

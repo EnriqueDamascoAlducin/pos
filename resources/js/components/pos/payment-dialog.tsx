@@ -285,7 +285,12 @@ export default function PaymentDialog({
                         >
                             Regresar (Esc)
                         </Button>
-                        <Button type="submit" size="lg" disabled={!canSubmit}>
+                        <Button
+                            type="submit"
+                            size="lg"
+                            className="sales-primary-btn"
+                            disabled={!canSubmit}
+                        >
                             {processing ? 'Cobrando…' : 'Cobrar (Enter)'}
                         </Button>
                     </DialogFooter>
