@@ -68,7 +68,7 @@ class PosController extends Controller
         $products = Product::query()
             ->active()
             ->search($term)
-            ->with('unit:id,abbreviation,allows_decimals')
+            ->with('unit:id,abbreviation,allows_decimals', 'images')
             ->orderByRaw('CASE WHEN barcode = ? OR sku = ? THEN 0 ELSE 1 END', [$term, $term])
             ->orderBy('name')
             ->limit(20)
@@ -84,6 +84,7 @@ class PosController extends Controller
             'name' => $p->name,
             'barcode' => $p->barcode,
             'sku' => $p->sku,
+            'image_url' => $p->images->first()?->url,
             'price' => (string) $p->price,
             'wholesale_price' => $p->wholesale_price !== null ? (string) $p->wholesale_price : null,
             'wholesale_min_quantity' => $p->wholesale_min_quantity !== null ? (string) $p->wholesale_min_quantity : null,

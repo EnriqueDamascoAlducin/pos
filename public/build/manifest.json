@@ -13,8 +13,8 @@
       "_wayfinder-JjQcV2zX.js"
     ]
   },
-  "_adjust-dialog-CqVMZnCh.js": {
-    "file": "assets/adjust-dialog-CqVMZnCh.js",
+  "_adjust-dialog-CfdrZStw.js": {
+    "file": "assets/adjust-dialog-CfdrZStw.js",
     "name": "adjust-dialog",
     "imports": [
       "_rolldown-runtime-WkwZ5CU-.js",
@@ -102,8 +102,8 @@
       "_wayfinder-JjQcV2zX.js"
     ]
   },
-  "_customer-form-dialog-N4DOpksv.js": {
-    "file": "assets/customer-form-dialog-N4DOpksv.js",
+  "_customer-form-dialog-zhMMFXlp.js": {
+    "file": "assets/customer-form-dialog-zhMMFXlp.js",
     "name": "customer-form-dialog",
     "imports": [
       "_wayfinder-JjQcV2zX.js",
@@ -184,8 +184,8 @@
     "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
-  "_inventory-value-cards-BITFTCXp.js": {
-    "file": "assets/inventory-value-cards-BITFTCXp.js",
+  "_inventory-value-cards-Bm3_J0TK.js": {
+    "file": "assets/inventory-value-cards-Bm3_J0TK.js",
     "name": "inventory-value-cards",
     "imports": [
       "_wayfinder-JjQcV2zX.js",
@@ -225,8 +225,8 @@
       "_createLucideIcon-kuIiJ6-k.js"
     ]
   },
-  "_passkey-verify-BvUwWY4c.js": {
-    "file": "assets/passkey-verify-BvUwWY4c.js",
+  "_passkey-verify-D-FF1LQe.js": {
+    "file": "assets/passkey-verify-D-FF1LQe.js",
     "name": "passkey-verify",
     "imports": [
       "_wayfinder-JjQcV2zX.js",
@@ -246,8 +246,8 @@
       "_confirm-2yxDT82a.js"
     ]
   },
-  "_password-input-5LQi6L1l.js": {
-    "file": "assets/password-input-5LQi6L1l.js",
+  "_password-input-Ck__6BuI.js": {
+    "file": "assets/password-input-Ck__6BuI.js",
     "name": "password-input",
     "imports": [
       "_rolldown-runtime-WkwZ5CU-.js",
@@ -278,12 +278,14 @@
       "_createLucideIcon-kuIiJ6-k.js"
     ]
   },
-  "_product-form-CwP7T5TS.js": {
-    "file": "assets/product-form-CwP7T5TS.js",
+  "_product-form-D5W1zcFG.js": {
+    "file": "assets/product-form-D5W1zcFG.js",
     "name": "product-form",
     "imports": [
       "_rolldown-runtime-WkwZ5CU-.js",
       "_wayfinder-JjQcV2zX.js",
+      "_createLucideIcon-kuIiJ6-k.js",
+      "_x-BLIdxWwv.js",
       "_button-oiy5T4GU.js",
       "_label-C6dei0Ap.js",
       "resources/js/app.tsx",
@@ -292,8 +294,8 @@
       "_frozen-note-BRHtxW2v.js"
     ]
   },
-  "_product-search-DYQZywjL.js": {
-    "file": "assets/product-search-DYQZywjL.js",
+  "_product-search-D5qohzUB.js": {
+    "file": "assets/product-search-D5qohzUB.js",
     "name": "product-search",
     "imports": [
       "_rolldown-runtime-WkwZ5CU-.js",
@@ -413,7 +415,7 @@
     "name": "xsrf"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DAlESsBQ.css",
+    "file": "assets/app-DwyKNuvg.css",
     "name": "app",
     "names": [
       "app.css"
@@ -422,7 +424,7 @@
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-BYrnzRHR.js",
+    "file": "assets/app-BH8n_4sL.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -480,7 +482,7 @@
     ]
   },
   "resources/js/pages/admin/branches.tsx": {
-    "file": "assets/branches-DmLMnbbO.js",
+    "file": "assets/branches-BRzSBMxc.js",
     "name": "branches",
     "src": "resources/js/pages/admin/branches.tsx",
     "isDynamicEntry": true,
@@ -498,7 +500,7 @@
     ]
   },
   "resources/js/pages/admin/business.tsx": {
-    "file": "assets/business-BiGaWDSE.js",
+    "file": "assets/business-D4fpMF2j.js",
     "name": "business",
     "src": "resources/js/pages/admin/business.tsx",
     "isDynamicEntry": true,
@@ -514,7 +516,7 @@
     ]
   },
   "resources/js/pages/admin/categories.tsx": {
-    "file": "assets/categories-D6b5mVls.js",
+    "file": "assets/categories-DjiPVKcF.js",
     "name": "categories",
     "src": "resources/js/pages/admin/categories.tsx",
     "isDynamicEntry": true,
@@ -531,7 +533,7 @@
     ]
   },
   "resources/js/pages/admin/units.tsx": {
-    "file": "assets/units-Bsi-CTRw.js",
+    "file": "assets/units-DAactpao.js",
     "name": "units",
     "src": "resources/js/pages/admin/units.tsx",
     "isDynamicEntry": true,
@@ -548,23 +550,23 @@
     ]
   },
   "resources/js/pages/auth/confirm-password.tsx": {
-    "file": "assets/confirm-password-ccb5yV_e.js",
+    "file": "assets/confirm-password-CShpISKI.js",
     "name": "confirm-password",
     "src": "resources/js/pages/auth/confirm-password.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_wayfinder-JjQcV2zX.js",
-      "_password-input-5LQi6L1l.js",
+      "_password-input-Ck__6BuI.js",
       "_button-oiy5T4GU.js",
       "_label-C6dei0Ap.js",
       "_input-error-DAFX3VT0.js",
       "_spinner-DmBpXSUy.js",
       "_confirm-2yxDT82a.js",
-      "_passkey-verify-BvUwWY4c.js"
+      "_passkey-verify-D-FF1LQe.js"
     ]
   },
   "resources/js/pages/auth/forgot-password.tsx": {
-    "file": "assets/forgot-password-BcQAeD3F.js",
+    "file": "assets/forgot-password-cdUVoWct.js",
     "name": "forgot-password",
     "src": "resources/js/pages/auth/forgot-password.tsx",
     "isDynamicEntry": true,
@@ -580,7 +582,7 @@
     ]
   },
   "resources/js/pages/auth/login.tsx": {
-    "file": "assets/login-B0xik4hA.js",
+    "file": "assets/login-DXjZS2f6.js",
     "name": "login",
     "src": "resources/js/pages/auth/login.tsx",
     "isDynamicEntry": true,
@@ -589,7 +591,7 @@
       "_wayfinder-JjQcV2zX.js",
       "_createLucideIcon-kuIiJ6-k.js",
       "_check-CUdRAYvX.js",
-      "_password-input-5LQi6L1l.js",
+      "_password-input-Ck__6BuI.js",
       "_button-oiy5T4GU.js",
       "_utils-DJPu_GY6.js",
       "_dist-GUXEA379.js",
@@ -597,19 +599,19 @@
       "resources/js/app.tsx",
       "_input-error-DAFX3VT0.js",
       "_spinner-DmBpXSUy.js",
-      "_passkey-verify-BvUwWY4c.js",
+      "_passkey-verify-D-FF1LQe.js",
       "_text-link-BZONpMVn.js",
       "_password-9UEdU1-M.js"
     ]
   },
   "resources/js/pages/auth/reset-password.tsx": {
-    "file": "assets/reset-password-ClswZjqa.js",
+    "file": "assets/reset-password-BtBBloqf.js",
     "name": "reset-password",
     "src": "resources/js/pages/auth/reset-password.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_wayfinder-JjQcV2zX.js",
-      "_password-input-5LQi6L1l.js",
+      "_password-input-Ck__6BuI.js",
       "_button-oiy5T4GU.js",
       "_label-C6dei0Ap.js",
       "resources/js/app.tsx",
@@ -619,7 +621,7 @@
     ]
   },
   "resources/js/pages/auth/two-factor-challenge.tsx": {
-    "file": "assets/two-factor-challenge-C1fz-MXO.js",
+    "file": "assets/two-factor-challenge-BGxp5xR8.js",
     "name": "two-factor-challenge",
     "src": "resources/js/pages/auth/two-factor-challenge.tsx",
     "isDynamicEntry": true,
@@ -633,7 +635,7 @@
     ]
   },
   "resources/js/pages/auth/verify-email.tsx": {
-    "file": "assets/verify-email-boKngChN.js",
+    "file": "assets/verify-email-DVx_UMFt.js",
     "name": "verify-email",
     "src": "resources/js/pages/auth/verify-email.tsx",
     "isDynamicEntry": true,
@@ -647,7 +649,7 @@
     ]
   },
   "resources/js/pages/cash/current.tsx": {
-    "file": "assets/current-CmJmMJfW.js",
+    "file": "assets/current-C-mNI57F.js",
     "name": "current",
     "src": "resources/js/pages/cash/current.tsx",
     "isDynamicEntry": true,
@@ -663,7 +665,7 @@
     ]
   },
   "resources/js/pages/cash/open.tsx": {
-    "file": "assets/open-Dfq_yU2t.js",
+    "file": "assets/open-DpJG3zG7.js",
     "name": "open",
     "src": "resources/js/pages/cash/open.tsx",
     "isDynamicEntry": true,
@@ -676,7 +678,7 @@
     ]
   },
   "resources/js/pages/cash/show.tsx": {
-    "file": "assets/show-BdNmFZyu.js",
+    "file": "assets/show-BsBSB1AI.js",
     "name": "show",
     "src": "resources/js/pages/cash/show.tsx",
     "isDynamicEntry": true,
@@ -690,7 +692,7 @@
     ]
   },
   "resources/js/pages/customers/index.tsx": {
-    "file": "assets/customers-UEdTMKQh.js",
+    "file": "assets/customers-CfdUQfbS.js",
     "name": "customers",
     "src": "resources/js/pages/customers/index.tsx",
     "isDynamicEntry": true,
@@ -704,11 +706,11 @@
       "resources/js/app.tsx",
       "_badge-tN39BK56.js",
       "_format-DP4cEdLx.js",
-      "_customer-form-dialog-N4DOpksv.js"
+      "_customer-form-dialog-zhMMFXlp.js"
     ]
   },
   "resources/js/pages/customers/show.tsx": {
-    "file": "assets/show-CuhKZYWZ.js",
+    "file": "assets/show-D_tTs4us.js",
     "name": "show",
     "src": "resources/js/pages/customers/show.tsx",
     "isDynamicEntry": true,
@@ -722,23 +724,23 @@
       "resources/js/app.tsx",
       "_input-error-DAFX3VT0.js",
       "_format-DP4cEdLx.js",
-      "_customer-form-dialog-N4DOpksv.js"
+      "_customer-form-dialog-zhMMFXlp.js"
     ]
   },
   "resources/js/pages/dashboard.tsx": {
-    "file": "assets/dashboard-VBQDSPNY.js",
+    "file": "assets/dashboard-CFrcTvVk.js",
     "name": "dashboard",
     "src": "resources/js/pages/dashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_wayfinder-JjQcV2zX.js",
-      "_inventory-value-cards-BITFTCXp.js",
+      "_inventory-value-cards-Bm3_J0TK.js",
       "resources/js/app.tsx",
       "_format-DP4cEdLx.js"
     ]
   },
   "resources/js/pages/inventory/index.tsx": {
-    "file": "assets/inventory-CwDJpP29.js",
+    "file": "assets/inventory-DEvUKudX.js",
     "name": "inventory",
     "src": "resources/js/pages/inventory/index.tsx",
     "isDynamicEntry": true,
@@ -747,7 +749,7 @@
       "_wayfinder-JjQcV2zX.js",
       "_createLucideIcon-kuIiJ6-k.js",
       "_search-DoAkO6N_.js",
-      "_adjust-dialog-CqVMZnCh.js",
+      "_adjust-dialog-CfdrZStw.js",
       "_button-oiy5T4GU.js",
       "resources/js/app.tsx",
       "_format-DP4cEdLx.js",
@@ -756,14 +758,14 @@
     ]
   },
   "resources/js/pages/inventory/kardex.tsx": {
-    "file": "assets/kardex-D-dOh26N.js",
+    "file": "assets/kardex-BDIiMuce.js",
     "name": "kardex",
     "src": "resources/js/pages/inventory/kardex.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-WkwZ5CU-.js",
       "_wayfinder-JjQcV2zX.js",
-      "_adjust-dialog-CqVMZnCh.js",
+      "_adjust-dialog-CfdrZStw.js",
       "_button-oiy5T4GU.js",
       "resources/js/app.tsx",
       "_badge-tN39BK56.js",
@@ -773,7 +775,7 @@
     ]
   },
   "resources/js/pages/pos/index.tsx": {
-    "file": "assets/pos-1vRTlOXv.js",
+    "file": "assets/pos-DCR4uB-O.js",
     "name": "pos",
     "src": "resources/js/pages/pos/index.tsx",
     "isDynamicEntry": true,
@@ -796,29 +798,29 @@
     ]
   },
   "resources/js/pages/products/create.tsx": {
-    "file": "assets/create-BIyEc7RG.js",
+    "file": "assets/create-tzvlXxr9.js",
     "name": "create",
     "src": "resources/js/pages/products/create.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_wayfinder-JjQcV2zX.js",
-      "resources/js/app.tsx",
-      "_product-form-CwP7T5TS.js"
+      "_product-form-D5W1zcFG.js",
+      "resources/js/app.tsx"
     ]
   },
   "resources/js/pages/products/edit.tsx": {
-    "file": "assets/edit-CJ2qgdta.js",
+    "file": "assets/edit-BvdQUnCr.js",
     "name": "edit",
     "src": "resources/js/pages/products/edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_wayfinder-JjQcV2zX.js",
-      "resources/js/app.tsx",
-      "_product-form-CwP7T5TS.js"
+      "_product-form-D5W1zcFG.js",
+      "resources/js/app.tsx"
     ]
   },
   "resources/js/pages/products/import.tsx": {
-    "file": "assets/import-vPx8aiOA.js",
+    "file": "assets/import-fRWy83p3.js",
     "name": "import",
     "src": "resources/js/pages/products/import.tsx",
     "isDynamicEntry": true,
@@ -839,7 +841,7 @@
     ]
   },
   "resources/js/pages/products/index.tsx": {
-    "file": "assets/products-BMKE_OS2.js",
+    "file": "assets/products-C4-fcUu3.js",
     "name": "products",
     "src": "resources/js/pages/products/index.tsx",
     "isDynamicEntry": true,
@@ -847,7 +849,7 @@
       "_rolldown-runtime-WkwZ5CU-.js",
       "_wayfinder-JjQcV2zX.js",
       "_createLucideIcon-kuIiJ6-k.js",
-      "_inventory-value-cards-BITFTCXp.js",
+      "_inventory-value-cards-Bm3_J0TK.js",
       "_pencil-BxySy9Cb.js",
       "_plus-E2uYsPZ_.js",
       "_search-DoAkO6N_.js",
@@ -864,7 +866,7 @@
     ]
   },
   "resources/js/pages/purchases/create.tsx": {
-    "file": "assets/create-3Y1YngYw.js",
+    "file": "assets/create-DnIAgkvI.js",
     "name": "create",
     "src": "resources/js/pages/purchases/create.tsx",
     "isDynamicEntry": true,
@@ -877,11 +879,11 @@
       "resources/js/app.tsx",
       "_format-DP4cEdLx.js",
       "_sale-BVmNPpgM.js",
-      "_product-search-DYQZywjL.js"
+      "_product-search-D5qohzUB.js"
     ]
   },
   "resources/js/pages/purchases/import-review.tsx": {
-    "file": "assets/import-review-Be8r1K4G.js",
+    "file": "assets/import-review-BJHtO_07.js",
     "name": "import-review",
     "src": "resources/js/pages/purchases/import-review.tsx",
     "isDynamicEntry": true,
@@ -897,7 +899,7 @@
     ]
   },
   "resources/js/pages/purchases/import.tsx": {
-    "file": "assets/import-DOD9jdCH.js",
+    "file": "assets/import-IxjQqxzj.js",
     "name": "import",
     "src": "resources/js/pages/purchases/import.tsx",
     "isDynamicEntry": true,
@@ -911,7 +913,7 @@
     ]
   },
   "resources/js/pages/purchases/index.tsx": {
-    "file": "assets/purchases-Bv9WjmMe.js",
+    "file": "assets/purchases-BFv1NalK.js",
     "name": "purchases",
     "src": "resources/js/pages/purchases/index.tsx",
     "isDynamicEntry": true,
@@ -927,7 +929,7 @@
     ]
   },
   "resources/js/pages/purchases/show.tsx": {
-    "file": "assets/show-CqgbD_wo.js",
+    "file": "assets/show-CCIhxlTm.js",
     "name": "show",
     "src": "resources/js/pages/purchases/show.tsx",
     "isDynamicEntry": true,
@@ -942,7 +944,7 @@
     ]
   },
   "resources/js/pages/reports/cash-sessions.tsx": {
-    "file": "assets/cash-sessions-BV-9_uHH.js",
+    "file": "assets/cash-sessions-CKU-Xgfv.js",
     "name": "cash-sessions",
     "src": "resources/js/pages/reports/cash-sessions.tsx",
     "isDynamicEntry": true,
@@ -956,20 +958,20 @@
     ]
   },
   "resources/js/pages/reports/inventory-value.tsx": {
-    "file": "assets/inventory-value-B19qQDIa.js",
+    "file": "assets/inventory-value-DkxGJEAR.js",
     "name": "inventory-value",
     "src": "resources/js/pages/reports/inventory-value.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_wayfinder-JjQcV2zX.js",
-      "_inventory-value-cards-BITFTCXp.js",
+      "_inventory-value-cards-Bm3_J0TK.js",
       "resources/js/app.tsx",
       "_format-DP4cEdLx.js",
       "_frozen-note-BRHtxW2v.js"
     ]
   },
   "resources/js/pages/reports/sales.tsx": {
-    "file": "assets/sales-44D2QX_q.js",
+    "file": "assets/sales-D60bcVEN.js",
     "name": "sales",
     "src": "resources/js/pages/reports/sales.tsx",
     "isDynamicEntry": true,
@@ -983,7 +985,7 @@
     ]
   },
   "resources/js/pages/sales/index.tsx": {
-    "file": "assets/sales-Czdx3Soj.js",
+    "file": "assets/sales-BZVvAKyN.js",
     "name": "sales",
     "src": "resources/js/pages/sales/index.tsx",
     "isDynamicEntry": true,
@@ -1000,7 +1002,7 @@
     ]
   },
   "resources/js/pages/settings/appearance.tsx": {
-    "file": "assets/appearance-B6IYjJEp.js",
+    "file": "assets/appearance-DlvZI8-t.js",
     "name": "appearance",
     "src": "resources/js/pages/settings/appearance.tsx",
     "isDynamicEntry": true,
@@ -1012,14 +1014,14 @@
     ]
   },
   "resources/js/pages/settings/profile.tsx": {
-    "file": "assets/profile-rI9aLQ1J.js",
+    "file": "assets/profile-DS0wUqjZ.js",
     "name": "profile",
     "src": "resources/js/pages/settings/profile.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-WkwZ5CU-.js",
       "_wayfinder-JjQcV2zX.js",
-      "_password-input-5LQi6L1l.js",
+      "_password-input-Ck__6BuI.js",
       "_button-oiy5T4GU.js",
       "_label-C6dei0Ap.js",
       "resources/js/app.tsx",
@@ -1028,7 +1030,7 @@
     ]
   },
   "resources/js/pages/settings/security.tsx": {
-    "file": "assets/security-BRiH7kGa.js",
+    "file": "assets/security-BurGK34V.js",
     "name": "security",
     "src": "resources/js/pages/settings/security.tsx",
     "isDynamicEntry": true,
@@ -1037,7 +1039,7 @@
       "_wayfinder-JjQcV2zX.js",
       "_createLucideIcon-kuIiJ6-k.js",
       "_check-CUdRAYvX.js",
-      "_password-input-5LQi6L1l.js",
+      "_password-input-Ck__6BuI.js",
       "_key-round-CL3umnNe.js",
       "_refresh-cw-D15OSP8x.js",
       "_trash-2-OQTb1DWY.js",
@@ -1052,7 +1054,7 @@
     ]
   },
   "resources/js/pages/suppliers/index.tsx": {
-    "file": "assets/suppliers-le14ejOz.js",
+    "file": "assets/suppliers-BTyQ7z51.js",
     "name": "suppliers",
     "src": "resources/js/pages/suppliers/index.tsx",
     "isDynamicEntry": true,
@@ -1070,7 +1072,7 @@
     ]
   },
   "resources/js/pages/transfers/create.tsx": {
-    "file": "assets/create-C5JVgq_l.js",
+    "file": "assets/create-8WrmYcwj.js",
     "name": "create",
     "src": "resources/js/pages/transfers/create.tsx",
     "isDynamicEntry": true,
@@ -1084,11 +1086,11 @@
       "resources/js/app.tsx",
       "_input-error-DAFX3VT0.js",
       "_format-DP4cEdLx.js",
-      "_product-search-DYQZywjL.js"
+      "_product-search-D5qohzUB.js"
     ]
   },
   "resources/js/pages/transfers/index.tsx": {
-    "file": "assets/transfers-C6ONjd10.js",
+    "file": "assets/transfers-DXRnmAxP.js",
     "name": "transfers",
     "src": "resources/js/pages/transfers/index.tsx",
     "isDynamicEntry": true,
@@ -1103,7 +1105,7 @@
     ]
   },
   "resources/js/pages/transfers/show.tsx": {
-    "file": "assets/show-Ftsah6l4.js",
+    "file": "assets/show-ClxPoBFR.js",
     "name": "show",
     "src": "resources/js/pages/transfers/show.tsx",
     "isDynamicEntry": true,
@@ -1120,7 +1122,7 @@
     ]
   },
   "resources/js/pages/users/index.tsx": {
-    "file": "assets/users-QD5MfzNe.js",
+    "file": "assets/users-BSI_y3UJ.js",
     "name": "users",
     "src": "resources/js/pages/users/index.tsx",
     "isDynamicEntry": true,

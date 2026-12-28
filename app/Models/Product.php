@@ -68,6 +68,14 @@ class Product extends Model
         return $this->hasMany(Stock::class);
     }
 
+    /**
+     * Fotos; la primera es la principal.
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('position')->orderBy('id');
+    }
+
     public function movements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class);

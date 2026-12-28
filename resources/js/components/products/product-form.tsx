@@ -3,6 +3,7 @@ import { useState } from 'react';
 import ProductController from '@/actions/App/Http/Controllers/ProductController';
 import InputError from '@/components/input-error';
 import FrozenNote from '@/components/inventory/frozen-note';
+import ProductImagesField from '@/components/products/product-images-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -58,6 +59,7 @@ export default function ProductForm({
     branches,
 }: Props) {
     const isEdit = !!product;
+    const [preparingImages, setPreparingImages] = useState(false);
     const [cost, setCost] = useState(product?.cost ?? '');
     const [price, setPrice] = useState(product?.price ?? '');
     const [percent, setPercent] = useState(
@@ -498,6 +500,12 @@ export default function ProductForm({
                     </div>
 
                     <aside className="grid content-start gap-4">
+                        <ProductImagesField
+                            saved={product?.images ?? []}
+                            errors={errors}
+                            onBusyChange={setPreparingImages}
+                        />
+
                         <section className="rounded-xl border p-4">
                             <h2 className="mb-3 font-medium">
                                 Valor en bodega
@@ -570,7 +578,7 @@ export default function ProductForm({
                         <div className="flex gap-2">
                             <Button
                                 type="submit"
-                                disabled={processing}
+                                disabled={processing || preparingImages}
                                 className="flex-1"
                             >
                                 {isEdit

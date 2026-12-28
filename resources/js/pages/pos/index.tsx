@@ -470,7 +470,14 @@ export default function Pos({
                                             onMouseEnter={() => setHighlight(i)}
                                             className={`flex w-full items-center justify-between gap-4 px-3 py-2 text-left text-sm ${i === highlight ? 'bg-accent' : ''}`}
                                         >
-                                            <span>
+                                            {p.image_url && (
+                                                <img
+                                                    src={p.image_url}
+                                                    alt=""
+                                                    className="size-11 shrink-0 rounded-md border bg-white object-contain"
+                                                />
+                                            )}
+                                            <span className="flex-1">
                                                 <span className="font-medium">
                                                     {p.name}
                                                 </span>

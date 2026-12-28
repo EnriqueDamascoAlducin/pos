@@ -2,6 +2,9 @@ export type Option = { id: number; name: string };
 
 export type Unit = Option & { abbreviation: string; allows_decimals: boolean };
 
+/** Foto de un producto; la primera de la lista es la principal. */
+export type ProductImage = { id: number; url: string };
+
 export type Product = {
     id: number;
     category_id: number | null;
@@ -43,6 +46,7 @@ export type ValuedProduct = Product & {
     stock_sale_value: string | number;
     stock_profit: string | number;
     stocks?: BranchStock[];
+    images?: ProductImage[];
 };
 
 export type InventoryTotals = {

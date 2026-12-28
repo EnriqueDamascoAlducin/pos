@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Inventory\RegisterInventoryMovement;
+use App\Actions\Products\SyncProductImages;
 use App\Enums\InventoryMovementType;
 use App\Http\Requests\ProductRequest;
 use App\Models\Branch;
@@ -13,7 +14,6 @@ use App\Models\Unit;
 use App\Queries\InventoryValuation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,7 +32,7 @@ class ProductController extends Controller
         $valuation = new InventoryValuation($filters['branch_id'] ?? null);
 
         $products = $valuation->products()
-            ->with('category:id,name', 'unit:id,abbreviation', 'stocks:id,product_id,branch_id,quantity,frozen')
+            ->with('category:id,name', 'unit:id,abbreviation', 'stocks:id,product_id,branch_id,quantity,frozen', 'images')
             ->search($filters['search'] ?? null)
             ->when($filters['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
             ->orderBy('name')
@@ -56,10 +56,10 @@ class ProductController extends Controller
         ]);
     }
 
-    public function store(ProductRequest $request, RegisterInventoryMovement $inventory): RedirectResponse
+    public function store(ProductRequest $request, RegisterInventoryMovement $inventory, SyncProductImages $images): RedirectResponse
     {
-        DB::transaction(function () use ($request, $inventory) {
-            $product = Product::create(Arr::except($request->validated(), 'initial_stocks'));
+        DB::transaction(function () use ($request, $inventory, $images) {
+            $product = Product::create($request->productData());
 
             foreach ($request->validated('initial_stocks') ?? [] as $row) {
                 $initial = (string) ($row['quantity'] ?? '0');
@@ -78,6 +78,8 @@ class ProductController extends Controller
                     notes: 'Inventario inicial',
                 );
             }
+
+            $this->syncImages($request, $product, $images);
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Producto registrado.']);
@@ -89,7 +91,7 @@ class ProductController extends Controller
     {
         return Inertia::render('products/edit', [
             'product' => (new InventoryValuation)->products()
-                ->with('stocks:id,product_id,branch_id,quantity,frozen')
+                ->with('stocks:id,product_id,branch_id,quantity,frozen', 'images')
                 ->whereKey($product->id)
                 ->firstOrFail(),
             'branches' => Branch::forInventory()->get(['id', 'name']),
@@ -97,9 +99,12 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(ProductRequest $request, Product $product): RedirectResponse
+    public function update(ProductRequest $request, Product $product, SyncProductImages $images): RedirectResponse
     {
-        $product->update($request->validated());
+        DB::transaction(function () use ($request, $product, $images) {
+            $product->update($request->productData());
+            $this->syncImages($request, $product, $images);
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Producto actualizado.']);
 
@@ -113,6 +118,16 @@ class ProductController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Producto eliminado.']);
 
         return to_route('products.index');
+    }
+
+    private function syncImages(ProductRequest $request, Product $product, SyncProductImages $images): void
+    {
+        $images->handle(
+            $product,
+            files: $request->validated('images') ?? [],
+            removeIds: $request->validated('remove_images') ?? [],
+            main: $request->validated('main_image'),
+        );
     }
 
     /**

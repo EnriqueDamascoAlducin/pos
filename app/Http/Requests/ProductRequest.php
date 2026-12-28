@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Unit;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -44,6 +46,16 @@ class ProductRequest extends FormRequest
     public function after(): array
     {
         return [
+            function (Validator $validator) {
+                $product = $this->route('product');
+                $kept = $product
+                    ? $product->images()->whereKeyNot(array_filter((array) $this->input('remove_images', []), is_numeric(...)))->count()
+                    : 0;
+
+                if ($kept + count((array) $this->file('images', [])) > ProductImage::MAX_PER_PRODUCT) {
+                    $validator->errors()->add('images', 'Puedes tener hasta '.ProductImage::MAX_PER_PRODUCT.' fotos por producto.');
+                }
+            },
             function (Validator $validator) {
                 if ($validator->errors()->hasAny(['min_sale_quantity', 'sale_step', 'unit_id'])) {
                     return;
@@ -107,11 +119,28 @@ class ProductRequest extends FormRequest
             'sells_by_weight' => ['boolean'],
             'active' => ['boolean'],
 
+            // Fotos: el navegador las reduce antes de enviarlas.
+            'images' => ['nullable', 'array'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_images' => ['nullable', 'array'],
+            'remove_images.*' => ['integer'],
+            'main_image' => ['nullable', 'string', 'regex:/^(new-)?\d+$/'],
+
             // Solo al dar de alta.
             'initial_stocks' => [Rule::excludeIf($product !== null), 'nullable', 'array'],
             'initial_stocks.*.branch_id' => ['required', 'integer', 'distinct', Rule::in($this->user()->operableBranches()->modelKeys())],
             'initial_stocks.*.quantity' => ['nullable', 'decimal:0,3', 'min:0', 'max:99999999'],
         ];
+    }
+
+    /**
+     * Datos propios del producto (sin existencia inicial ni fotos, que se guardan aparte).
+     *
+     * @return array<string, mixed>
+     */
+    public function productData(): array
+    {
+        return Arr::except($this->validated(), ['initial_stocks', 'images', 'remove_images', 'main_image']);
     }
 
     /**
@@ -132,6 +161,8 @@ class ProductRequest extends FormRequest
             'min_stock' => 'existencia mínima',
             'min_sale_quantity' => 'cantidad mínima de venta',
             'sale_step' => 'múltiplo de venta',
+            'images' => 'fotos',
+            'images.*' => 'foto',
             'initial_stocks' => 'existencia inicial',
             'initial_stocks.*.branch_id' => 'sucursal',
             'initial_stocks.*.quantity' => 'existencia inicial',

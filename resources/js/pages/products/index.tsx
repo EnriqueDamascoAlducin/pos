@@ -8,6 +8,7 @@ import BranchSelect from '@/components/inventory/branch-select';
 import FrozenNote from '@/components/inventory/frozen-note';
 import InventoryValueCards from '@/components/inventory-value-cards';
 import MarginDialog from '@/components/products/margin-dialog';
+import ProductThumb from '@/components/products/product-thumb';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -247,20 +248,28 @@ export default function ProductsIndex({
                                             {p.sku ?? p.barcode ?? '—'}
                                         </td>
                                         <td className="px-3 py-2">
-                                            <div className="font-medium">
-                                                {p.name}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {p.category?.name ??
-                                                    'Sin categoría'}
-                                                {!p.active && (
-                                                    <Badge
-                                                        variant="secondary"
-                                                        className="ml-2"
-                                                    >
-                                                        Inactivo
-                                                    </Badge>
-                                                )}
+                                            <div className="flex items-start gap-3">
+                                                <ProductThumb
+                                                    name={p.name}
+                                                    images={p.images ?? []}
+                                                />
+                                                <div className="min-w-0">
+                                                    <div className="font-medium">
+                                                        {p.name}
+                                                    </div>
+                                                    <div className="text-xs text-muted-foreground">
+                                                        {p.category?.name ??
+                                                            'Sin categoría'}
+                                                        {!p.active && (
+                                                            <Badge
+                                                                variant="secondary"
+                                                                className="ml-2"
+                                                            >
+                                                                Inactivo
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </div>
                                         </td>
                                         <td

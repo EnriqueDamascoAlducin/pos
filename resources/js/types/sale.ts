@@ -3,6 +3,7 @@ export type PosProduct = {
     name: string;
     barcode: string | null;
     sku: string | null;
+    image_url: string | null;
     price: string;
     wholesale_price: string | null;
     wholesale_min_quantity: string | null;
